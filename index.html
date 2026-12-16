@@ -253,22 +253,11 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
     return id;
   }
 
-  // Opcional: conecta tu endpoint real para bloquear demos incluso tras borrar toda la app o reinstalar
   async function checkRemoteDemoBlocked(deviceId) {
-    // Ejemplo real:
-    // const r = await fetch(`/api/demo/status?deviceId=${encodeURIComponent(deviceId)}`);
-    // const j = await r.json();
-    // return Boolean(j.blocked);
     return false;
   }
 
   async function markRemoteDemoUsed(deviceId) {
-    // Ejemplo real:
-    // await fetch("/api/demo/consume", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ deviceId, ts: Date.now() })
-    // });
   }
 
   function idb(cb) {
@@ -378,7 +367,6 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
   mmus.volume = 0.7;
   fxa.volume = 0.7;
 
-  // Forzar siempre video sin audio
   function enforceSilentVideo() {
     vid.muted = true;
     vid.defaultMuted = true;
@@ -823,9 +811,9 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
   function zip(nm, data) {
     const N = new TextEncoder().encode(nm), cr = crc(data), sz = data.length;
     const L = new DataView(new ArrayBuffer(30)), C = new DataView(new ArrayBuffer(46)), E = new DataView(new ArrayBuffer(22));
-    L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(12, 33, true);
+    L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(12, 0, true);
     L.setUint32(14, cr, true); L.setUint32(18, sz, true); L.setUint32(22, sz, true); L.setUint16(26, N.length, true);
-    C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(14, 33, true);
+    C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(14, 0, true);
     C.setUint32(16, cr, true); C.setUint32(20, sz, true); C.setUint32(24, sz, true); C.setUint16(28, N.length, true);
     E.setUint32(0, 0x06054b50, true); E.setUint16(8, 1, true); E.setUint16(10, 1, true);
     E.setUint32(12, 46 + N.length, true); E.setUint32(16, 30 + N.length + sz, true);
@@ -845,11 +833,11 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
     for (const f of files) {
       const N = enc.encode(f.name), data = f.data, cr = crc(data), sz = data.length;
       const L = new DataView(new ArrayBuffer(30));
-      L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(12, 33, true);
+      L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(12, 0, true);
       L.setUint32(14, cr, true); L.setUint32(18, sz, true); L.setUint32(22, sz, true); L.setUint16(26, N.length, true);
       parts.push(L.buffer, N, data);
       const C = new DataView(new ArrayBuffer(46));
-      C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(14, 33, true);
+      C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(14, 0, true);
       C.setUint32(16, cr, true); C.setUint32(20, sz, true); C.setUint32(24, sz, true); C.setUint16(28, N.length, true);
       C.setUint32(42, off, true);
       cds.push(C.buffer, N);
@@ -877,7 +865,6 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
     })[m[1]] || "bin";
   }
 
-  // Reduce imagenes grandes (conserva transparencia con WebP). Los GIF animados no se tocan.
   function shrink(src, max, cb) {
     if (!$("shr") || !$("shr").checked) return cb(src);
     if (/^data:image\/gif/.test(src)) return cb(src);
@@ -898,7 +885,6 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
     im.src = src;
   }
 
-  // Exporta con archivos sueltos (carpeta assets) en lugar de todo en base64: pesa ~25% menos.
   async function buildLight(n) {
     const enc = new TextEncoder(), files = [];
     const lock = { exp: n, mf: ld("qr_mfit"), v: [], g: [], m: null, mi: null, mm: null, fx: null, n: "" };
@@ -982,7 +968,7 @@ h1{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:600;text-t
         n: m ? $("mname").textContent.replace("Música: ", "") : ""
       };
       const at = SRC.lastIndexOf("<script>");
-      const html = SRC.slice(0, at) + "<script>window.LOCK={"exp":2,"mf":"1","v":["assets/v0.mp4","assets/v1.mp4","assets/v2.mp4","assets/v3.mp4","assets/v4.mp4"],"g":["assets/g0.jpg","assets/g1.jpg","assets/g2.jpg","assets/g3.jpg","assets/g4.jpg","assets/g5.jpg"],"m":"assets/game.mp3","mi":"assets/menu.jpg","mm":"assets/menu-song.mp3","fx":"assets/flash.mp3","n":"New Fly Away [_-d3FGV-kG8].mp3"};</script><script>window.LOCK=" + JSON.stringify(lock) + ";<\/script>" + SRC.slice(at);
+      const html = SRC.slice(0, at) + "<script>window.LOCK=" + JSON.stringify(lock) + ";<\/script>" + SRC.slice(at);
       const blob = zip("index.html", new TextEncoder().encode(html));
       deliver(blob, n ? "star-room-prueba.zip" : "star-room-final.zip", zipKey, btnEl, ex);
     } catch (_) {
